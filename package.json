@@ -1,0 +1,22 @@
+{
+  "name": "be-video",
+  "version": "1.0.0",
+  "private": true,
+  "description": "BE CENTER - Remotion videos",
+  "scripts": {
+    "dev": "remotion studio",
+    "build": "remotion render BeCenterIntro out/be-center-intro.mp4",
+    "lint": "tsc"
+  },
+  "dependencies": {
+    "@remotion/cli": "4.0.549",
+    "@remotion/google-fonts": "4.0.549",
+    "react": "19.0.0",
+    "react-dom": "19.0.0",
+    "remotion": "4.0.549"
+  },
+  "devDependencies": {
+    "@types/react": "19.0.0",
+    "typescript": "5.8.2"
+  }
+}
