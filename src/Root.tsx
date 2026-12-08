@@ -1,6 +1,7 @@
 import { Composition } from "remotion";
 import { BeCenterIntro } from "./BeCenterIntro";
 import { BeHema, BE_HEMA_DURATION } from "./hema/BeHema";
+import { FontPreview } from "./hema/FontPreview";
 
 export const RemotionRoot: React.FC = () => {
   return (
@@ -20,6 +21,14 @@ export const RemotionRoot: React.FC = () => {
       fps={30}
       width={1080}
       height={1920}
+    />
+    <Composition
+      id="FontPreview"
+      component={FontPreview}
+      durationInFrames={1}
+      fps={30}
+      width={1080}
+      height={1600}
     />
     </>
   );
