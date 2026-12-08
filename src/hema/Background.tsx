@@ -1,5 +1,5 @@
 import React from "react";
-import { AbsoluteFill, interpolate, random, useCurrentFrame } from "remotion";
+import { AbsoluteFill, Easing, interpolate, random, useCurrentFrame } from "remotion";
 import { C, clamp, fontFamily, headFont, LogoMark } from "./theme";
 
 /** Persistent animated backdrop: drifting orbs, moving dot grid, particles, vignette. */
@@ -8,7 +8,7 @@ export const Background: React.FC<{ outroAt: number }> = ({ outroAt }) => {
   const t = frame / 30;
   const orbA = { x: 540 + Math.sin(t * 0.6) * 260, y: 600 + Math.cos(t * 0.45) * 200 };
   const orbB = { x: 540 + Math.cos(t * 0.5) * 300, y: 1350 + Math.sin(t * 0.7) * 220 };
-  const outro = interpolate(frame, [outroAt - 4, outroAt + 10], [0, 1], clamp);
+  const outro = interpolate(frame, [outroAt - 6, outroAt + 18], [0, 1], { ...clamp, easing: Easing.inOut(Easing.sin) });
 
   return (
     <AbsoluteFill style={{ background: C.bg, overflow: "hidden" }}>

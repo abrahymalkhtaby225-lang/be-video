@@ -7,19 +7,17 @@ import {
   useCurrentFrame,
   useVideoConfig,
 } from "remotion";
-import { loadFont as loadHead } from "@remotion/google-fonts/Alexandria";
-import { loadFont as loadBody } from "@remotion/google-fonts/IBMPlexSansArabic";
+import { loadFont } from "@remotion/google-fonts/NotoSansArabic";
 
-// Headlines, numbers and titles: Alexandria (bold geometric Arabic display face)
-export const { fontFamily: headFont } = loadHead("normal", {
-  weights: ["700", "800", "900"],
+// Noto Sans Arabic for everything; headlines use weight 900, body 500/700.
+export const { fontFamily } = loadFont("normal", {
+  weights: ["500", "700", "800", "900"],
   subsets: ["arabic", "latin"],
 });
-// Captions and small UI text: IBM Plex Sans Arabic
-export const { fontFamily } = loadBody("normal", {
-  weights: ["500", "700"],
-  subsets: ["arabic", "latin"],
-});
+export const headFont = fontFamily;
+
+// Scenes overlap by this many frames so cuts become smooth cross-dissolves.
+export const OVERLAP = 16;
 
 export const C = {
   bg: "#060A18",
@@ -41,7 +39,11 @@ export const clamp = {
 export const usePop = (at: number, config = { damping: 13, stiffness: 170, mass: 0.7 }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
-  return spring({ frame: frame - at, fps, config });
+  return spring({
+    frame: frame - at,
+    fps,
+    config: { ...config, damping: Math.max(config.damping, 20), stiffness: Math.min(config.stiffness, 140) },
+  });
 };
 
 /** Camera "punch": a short zoom kick at each hit frame. */
@@ -85,12 +87,11 @@ export const SlamWords: React.FC<{
     >
       {words.map((word, i) => {
         const t = frame - word.at;
-        const s = spring({ frame: t, fps, config: { damping: 12, stiffness: 200, mass: 0.6 } });
-        const opacity = interpolate(t, [0, 4], [0, 1], clamp);
-        const blur = interpolate(t, [0, 7], [16, 0], clamp);
-        const scale = interpolate(s, [0, 1], [1.9, 1]);
-        const y = interpolate(s, [0, 1], [-30, 0]);
-        const bar = interpolate(t, [5, 14], [0, 1], { ...clamp, easing: Easing.out(Easing.cubic) });
+        const s = spring({ frame: t, fps, config: { damping: 200 }, durationInFrames: 16 });
+        const opacity = interpolate(t, [0, 10], [0, 1], clamp);
+        const scale = interpolate(s, [0, 1], [1.12, 1]);
+        const y = interpolate(s, [0, 1], [36, 0]);
+        const bar = interpolate(t, [8, 22], [0, 1], { ...clamp, easing: Easing.out(Easing.cubic) });
         const hlColor = word.hl === "orange" ? C.orange : C.teal;
         return (
           <span
@@ -99,7 +100,6 @@ export const SlamWords: React.FC<{
               display: "inline-block",
               position: "relative",
               opacity,
-              filter: `blur(${blur}px)`,
               transform: `translateY(${y}px) scale(${scale})`,
               color: word.hl ? (word.hl === "orange" ? C.orange : C.white) : color,
             }}
@@ -150,21 +150,19 @@ export const Caption: React.FC<{ words: Word[]; outAt: number }> = ({ words, out
           maxWidth: 900,
           padding: "22px 40px",
           borderRadius: 32,
-          background: "rgba(6,10,24,0.55)",
+          background: "rgba(6,10,24,0.78)",
           border: `1px solid ${C.glassBorder}`,
-          backdropFilter: "blur(10px)",
           fontFamily,
           fontWeight: 700,
           fontSize: 52,
           lineHeight: 1.45,
           opacity: enter * (1 - exit),
           transform: `translateY(${(1 - enter) * 40 + exit * 20}px)`,
-          filter: `blur(${exit * 10}px)`,
         }}
       >
         {words.map((w, i) => {
           const t = frame - w.at;
-          const shown = interpolate(t, [0, 5], [0, 1], clamp);
+          const shown = interpolate(t, [0, 7], [0, 1], clamp);
           const isActive = i === activeIdx;
           const color = w.hl ? (w.hl === "orange" ? C.orange : C.teal) : isActive ? C.teal : C.white;
           return (
@@ -174,7 +172,7 @@ export const Caption: React.FC<{ words: Word[]; outAt: number }> = ({ words, out
                 display: "inline-block",
                 opacity: interpolate(shown, [0, 1], [0.15, 1]),
                 color: shown > 0.01 ? color : C.muted,
-                transform: `scale(${isActive ? interpolate(t, [0, 4, 10], [1, 1.12, 1], clamp) : 1})`,
+                
                 textShadow: isActive ? `0 0 24px ${C.teal}88` : "none",
               }}
             >
@@ -194,18 +192,17 @@ export const Scene: React.FC<{
   children: React.ReactNode;
 }> = ({ duration, hits = [], children }) => {
   const frame = useCurrentFrame();
-  const punch = usePunch(hits);
-  const enter = interpolate(frame, [0, 9], [0, 1], { ...clamp, easing: Easing.out(Easing.cubic) });
-  const exit = interpolate(frame, [duration - 9, duration], [0, 1], {
+  void hits;
+  const enter = interpolate(frame, [0, OVERLAP], [0, 1], { ...clamp, easing: Easing.inOut(Easing.sin) });
+  const exit = interpolate(frame, [duration - OVERLAP, duration], [0, 1], {
     ...clamp,
-    easing: Easing.in(Easing.cubic),
+    easing: Easing.inOut(Easing.sin),
   });
-  const scale = interpolate(enter, [0, 1], [0.86, 1]) + exit * 0.25 + punch;
+  const scale = interpolate(enter, [0, 1], [0.97, 1]) + exit * 0.03;
   return (
     <AbsoluteFill
       style={{
         opacity: enter * (1 - exit),
-        filter: `blur(${(1 - enter) * 14 + exit * 18}px)`,
         transform: `scale(${scale})`,
         fontFamily,
       }}

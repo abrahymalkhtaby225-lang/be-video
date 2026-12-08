@@ -1,6 +1,6 @@
 import React from "react";
 import { AbsoluteFill, Easing, interpolate, useCurrentFrame } from "remotion";
-import { C, Caption, clamp, fontFamily, headFont, Glass, Icon, LogoMark, Scene, SlamWords, usePop, Word } from "./theme";
+import { C, Caption, clamp, fontFamily, headFont, OVERLAP, Glass, Icon, LogoMark, Scene, SlamWords, usePop, Word } from "./theme";
 
 // Scene boundaries (frames @30fps), matched to the original voiceover.
 export const T = { s1: 0, s2: 112, s3: 240, s4: 420, s5: 570, s6: 660, end: 738 };
@@ -31,7 +31,7 @@ export const S1: React.FC = () => {
   const card = usePop(10);
   const count = Math.round(interpolate(frame, [12, 62], [30, 3], { ...clamp, easing: Easing.out(Easing.quad) }));
   const ring = interpolate(frame, [12, 62], [0, 0.9], { ...clamp, easing: Easing.out(Easing.quad) });
-  const shake = frame > 24 && frame < 70 ? Math.sin(frame * 1.6) * 14 * Math.exp(-(frame - 24) / 30) : 0;
+  const shake = Math.sin(frame / 6) * 6;
   const R = 120;
   const circ = 2 * Math.PI * R;
   const chips = [
@@ -41,7 +41,7 @@ export const S1: React.FC = () => {
   ];
   const badge = usePop(75);
   return (
-    <Scene duration={T.s2 - T.s1} hits={[2, 24, 75]}>
+    <Scene duration={T.s2 - T.s1 + OVERLAP} hits={[2, 24, 75]}>
       <Top>
         <SlamWords words={head} size={104} />
       </Top>
@@ -53,7 +53,7 @@ export const S1: React.FC = () => {
             display: "flex",
             alignItems: "center",
             justifyContent: "space-between",
-            transform: `scale(${card}) rotate(${(1 - card) * -8}deg)`,
+            transform: `scale(${0.92 + card * 0.08}) translateY(${(1 - card) * 60}px)`,
             opacity: card,
           }}
         >
@@ -125,7 +125,7 @@ export const S1: React.FC = () => {
             color: C.bg,
             fontWeight: 900, fontFamily: headFont,
             fontSize: 46,
-            transform: `scale(${badge}) rotate(${(1 - badge) * 20}deg)`,
+            transform: `scale(${0.8 + badge * 0.2})`, opacity: badge,
             boxShadow: `0 0 60px ${C.orange}99`,
           }}
         >
@@ -200,7 +200,7 @@ export const S2: React.FC = () => {
   const line = interpolate(frame, [190 - T.s2, 214 - T.s2], [0, 1], { ...clamp, easing: Easing.inOut(Easing.cubic) });
   const pill = usePop(216 - T.s2);
   return (
-    <Scene duration={T.s3 - T.s2} hits={[124 - T.s2, 146 - T.s2, 210 - T.s2]}>
+    <Scene duration={T.s3 - T.s2 + OVERLAP} hits={[124 - T.s2, 146 - T.s2, 210 - T.s2]}>
       <Top top={230}>
         <SlamWords words={head} size={99} maxWidth={900} />
       </Top>
@@ -275,7 +275,7 @@ const SubjectCard: React.FC<{
         alignItems: "center",
         gap: 20,
         opacity: s,
-        transform: `rotateY(${(1 - s) * 95}deg) translateY(${bob}px)`,
+        transform: `rotateY(${(1 - s) * 35}deg) translateY(${bob + (1 - s) * 60}px)`,
       }}
     >
       <div
@@ -361,7 +361,7 @@ export const S3: React.FC = () => {
   const LOGO_Y = 660;
   const NODE_Y = 940;
   return (
-    <Scene duration={T.s4 - T.s3} hits={[258 - T.s3, 277 - T.s3, 300 - T.s3, 322 - T.s3]}>
+    <Scene duration={T.s4 - T.s3 + OVERLAP} hits={[258 - T.s3, 277 - T.s3, 300 - T.s3, 322 - T.s3]}>
       <Top>
         <SlamWords words={head} size={109} />
       </Top>
@@ -382,7 +382,7 @@ export const S3: React.FC = () => {
                 strokeDasharray={len}
                 strokeDashoffset={len * (1 - d)}
                 strokeLinecap="round"
-                style={{ filter: `drop-shadow(0 0 10px ${n.col})` }}
+                opacity={0.95}
               />
               {d > 0 && d < 1 ? (
                 <circle cx={540 + (n.x - 540) * d} cy={LOGO_Y + 90 + (NODE_Y - 10 - LOGO_Y - 90) * d} r={12} fill={C.white} />
@@ -409,7 +409,7 @@ export const S3: React.FC = () => {
             />
           ) : null;
         })}
-        <div style={{ transform: `scale(${logo}) rotate(${(1 - logo) * -180}deg)`, boxShadow: `0 0 90px ${C.teal}88`, borderRadius: 52 }}>
+        <div style={{ transform: `scale(${0.7 + logo * 0.3})`, opacity: logo, boxShadow: `0 0 90px ${C.teal}88`, borderRadius: 52 }}>
           <LogoMark size={200} />
         </div>
       </div>
@@ -508,7 +508,7 @@ export const S4: React.FC = () => {
   const press = interpolate(frame, [clickAt - 2, clickAt, clickAt + 6], [1, 0.92, 1], clamp);
   const ripple = interpolate(frame, [clickAt, clickAt + 18], [0, 1], clamp);
   return (
-    <Scene duration={T.s5 - T.s4} hits={[436 - T.s4, 448 - T.s4, clickAt]}>
+    <Scene duration={T.s5 - T.s4 + OVERLAP} hits={[436 - T.s4, 448 - T.s4, clickAt]}>
       <Top top={230}>
         <SlamWords words={head} size={102} maxWidth={940} />
       </Top>
@@ -663,7 +663,7 @@ export const S5: React.FC = () => {
   const pts = bars.map((b, i) => ({ x: W - (i + 0.5) * (W / bars.length), y: H - b * H - 30 }));
   const path = pts.map((p, i) => `${i === 0 ? "M" : "L"}${p.x},${p.y}`).join(" ");
   return (
-    <Scene duration={T.s6 - T.s5} hits={[590 - T.s5, 624 - T.s5, 638 - T.s5]}>
+    <Scene duration={T.s6 - T.s5 + OVERLAP} hits={[590 - T.s5, 624 - T.s5, 638 - T.s5]}>
       <Top top={260}>
         <SlamWords words={head} size={102} maxWidth={900} />
       </Top>
@@ -710,7 +710,7 @@ export const S5: React.FC = () => {
                 pathLength={1}
                 strokeDasharray={1}
                 strokeDashoffset={1 - arrow}
-                style={{ filter: `drop-shadow(0 0 12px ${C.orange})` }}
+                opacity={0.95}
               />
               {arrow > 0.98 ? <circle cx={pts[pts.length - 1].x} cy={pts[pts.length - 1].y} r={16} fill={C.orange} /> : null}
             </svg>
@@ -756,8 +756,8 @@ export const S6: React.FC = () => {
           position: "absolute",
           top: 700 - 130,
           left: 540 - 130,
-          transform: `scale(${interpolate(logo, [0, 1], [3.2, 1])})`,
-          opacity: interpolate(frame, [0, 6], [0, 1], clamp),
+          transform: `scale(${interpolate(logo, [0, 1], [1.25, 1])})`,
+          opacity: interpolate(frame, [0, 16], [0, 1], clamp),
           borderRadius: 68,
           overflow: "hidden",
           boxShadow: `0 30px 120px ${C.teal}55`,
